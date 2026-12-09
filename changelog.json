@@ -1,30 +1,40 @@
 {
-  "contract": 1,
-  "name": "@absolutejs/attribution",
-  "releases": [
-    {
-      "changes": [
-        {
-          "kind": "fixed",
-          "summary": "Allow slow Reddit SDK loads to deliver consented conversions without extending checkout waits.",
-          "symbols": [
-            "RedditPixelOptions",
-            "RedditPixelController"
-          ]
-        }
-      ],
-      "date": "2026-09-24",
-      "version": "0.3.1"
-    },
-    {
-      "changes": [
-        {
-          "kind": "added",
-          "summary": "Add consent-gated Reddit Pixel support through @absolutejs/attribution/reddit, with typed conversions, bounded loading, and conversion-ID deduplication."
-        }
-      ],
-      "date": "2026-09-20",
-      "version": "0.3.0"
-    }
-  ]
+	"contract": 1,
+	"name": "@absolutejs/attribution",
+	"releases": [
+		{
+			"changes": [
+				{
+					"kind": "changed",
+					"summary": "Relicensed under the Business Source License 1.1; earlier versions keep their Apache 2.0 license"
+				}
+			],
+			"date": "2026-12-09",
+			"version": "0.3.2"
+		},
+		{
+			"changes": [
+				{
+					"kind": "fixed",
+					"summary": "Allow slow Reddit SDK loads to deliver consented conversions without extending checkout waits.",
+					"symbols": [
+						"RedditPixelOptions",
+						"RedditPixelController"
+					]
+				}
+			],
+			"date": "2026-09-24",
+			"version": "0.3.1"
+		},
+		{
+			"changes": [
+				{
+					"kind": "added",
+					"summary": "Add consent-gated Reddit Pixel support through @absolutejs/attribution/reddit, with typed conversions, bounded loading, and conversion-ID deduplication."
+				}
+			],
+			"date": "2026-09-20",
+			"version": "0.3.0"
+		}
+	]
 }
