@@ -1,0 +1,23 @@
+{
+  "contract": 2,
+  "identity": {
+    "name": "@absolutejs/attribution",
+    "category": "analytics",
+    "tagline": "Measure click attribution across browser and server events",
+    "description": "Privacy-aware click attribution, resilient browser measurement, and durable server conversion delivery for AbsoluteJS applications.",
+    "docsUrl": "https://github.com/absolutejs/attribution"
+  },
+  "discovery": {
+    "intents": ["measure click attribution across browser and server events"],
+    "keywords": ["analytics", "attribution"]
+  },
+  "integration": {
+    "mode": "code-first",
+    "description": "Import @absolutejs/attribution in application code. Additional entry points include ./google-ads, ./reddit."
+  },
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "wiring": []
+}

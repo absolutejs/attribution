@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/attribution",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Privacy-aware click attribution, resilient browser measurement, and durable server conversion delivery for AbsoluteJS applications.",
   "repository": {
     "type": "git",
@@ -25,14 +25,23 @@
       "types": "./dist/reddit.d.ts",
       "import": "./dist/reddit.js",
       "default": "./dist/reddit.js"
-    }
+    },
+    "./manifest": {
+      "types": "./manifest.d.mts",
+      "import": "./manifest.mjs",
+      "default": "./manifest.mjs"
+    },
+    "./manifest.json": "./manifest.json"
   },
   "files": [
     "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "manifest.json",
+    "manifest.mjs",
+    "manifest.d.mts"
   ],
   "license": "BUSL-1.1",
   "publishConfig": {
@@ -52,5 +61,8 @@
     "@types/bun": "1.3.14",
     "prettier": "3.9.6",
     "typescript": "5.9.3"
+  },
+  "absolutejs": {
+    "manifestContract": 2
   }
 }
