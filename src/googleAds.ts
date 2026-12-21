@@ -1,3 +1,8 @@
+import {
+  recordAttributionFailure,
+  recordAttributionProblem,
+  recordAttributionSuccess,
+} from "./healthLog";
 import type { AttributionStore, GoogleClickIdentifiers } from "./index";
 
 export type GoogleConsentStatus = "denied" | "granted";
@@ -445,8 +450,35 @@ export type GoogleDataManagerOptions = {
   endpoint?: string;
   fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
   loginAccountId?: string;
+  /** How long the request may take (default 30 seconds). */
+  timeoutMs?: number;
   validateOnly?: boolean;
 };
+
+/** Google refused or never answered a conversion. `retryable` says whether
+ *  sending the same conversion again can help: true for a timeout, a network
+ *  failure, 408, 429 and 5xx; false for a rejected request or credentials.
+ *  Google dedupes on `transactionId`, so a retry never double counts. */
+export class GoogleDataManagerError extends Error {
+  readonly retryable: boolean;
+  readonly status: number | null;
+  constructor(
+    message: string,
+    status: number | null,
+    retryable: boolean,
+    cause?: unknown,
+  ) {
+    super(message, { cause });
+    this.name = "GoogleDataManagerError";
+    this.retryable = retryable;
+    this.status = status;
+  }
+}
+
+const DATA_MANAGER_TIMEOUT_MS = 30_000;
+const DESTINATION = "google-ads";
+const OAUTH_REFUSAL =
+  /invalid_grant|invalid_client|unauthorized_client|invalid_scope/u;
 
 export type GoogleDataManagerResult = {
   fieldWarnings?: unknown[];
@@ -509,23 +541,67 @@ export const sendGoogleAdsDataManagerConversion = async (
     ],
     validateOnly: options.validateOnly ?? false,
   };
-  const response = await (options.fetch ?? fetch)(
-    options.endpoint ?? "https://datamanager.googleapis.com/v1/events:ingest",
-    {
-      body: JSON.stringify(request),
-      headers: {
-        authorization: `Bearer ${await options.accessToken()}`,
-        "content-type": "application/json",
-      },
-      method: "POST",
-    },
-  );
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 2_000);
-    throw new Error(`Google Data Manager request failed (${response.status})`, {
-      cause: detail,
-    });
+  let token: string;
+  try {
+    token = await options.accessToken();
+  } catch (error) {
+    // OAuth's own refusals stay until someone fixes the grant or client.
+    if (error instanceof Error && OAUTH_REFUSAL.test(error.message))
+      recordAttributionProblem("credentials", DESTINATION, "credentials");
+    else recordAttributionFailure("credentials", DESTINATION, error);
+    throw error;
   }
+  recordAttributionSuccess("credentials", DESTINATION);
+  const timeoutMs = options.timeoutMs ?? DATA_MANAGER_TIMEOUT_MS;
+  let response: Response;
+  try {
+    response = await (options.fetch ?? fetch)(
+      options.endpoint ?? "https://datamanager.googleapis.com/v1/events:ingest",
+      {
+        body: JSON.stringify(request),
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+        },
+        method: "POST",
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+    );
+  } catch (error) {
+    const timedOut =
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError");
+    if (timedOut)
+      recordAttributionProblem("conversions", DESTINATION, "timeout");
+    else recordAttributionFailure("conversions", DESTINATION, error);
+    throw new GoogleDataManagerError(
+      timedOut
+        ? `Google Data Manager did not answer within ${timeoutMs} ms`
+        : "Google Data Manager could not be reached",
+      null,
+      true,
+      error,
+    );
+  }
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => "")).slice(0, 2_000);
+    const status = response.status;
+    const retryable = status === 408 || status === 429 || status >= 500;
+    if (status === 401 || status === 403)
+      recordAttributionProblem("credentials", DESTINATION, "credentials");
+    else if (status === 429)
+      recordAttributionProblem("conversions", DESTINATION, "busy");
+    else if (retryable)
+      recordAttributionProblem("conversions", DESTINATION, "down");
+    else recordAttributionProblem("conversions", DESTINATION, "rejected");
+    throw new GoogleDataManagerError(
+      `Google Data Manager request failed (${status})`,
+      status,
+      retryable,
+      detail,
+    );
+  }
+  recordAttributionSuccess("conversions", DESTINATION);
 
   return (await response.json()) as GoogleDataManagerResult;
 };

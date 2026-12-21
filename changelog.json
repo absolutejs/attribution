@@ -6,6 +6,29 @@
 			"changes": [
 				{
 					"kind": "added",
+					"summary": "Health checks for @absolutejs/health at @absolutejs/attribution/health: server conversion delivery and ad platform credentials, recorded by sendGoogleAdsDataManagerConversion",
+					"symbols": [
+						"createAttributionHealthChecks",
+						"clearAttributionHealthLog"
+					]
+				},
+				{
+					"kind": "fixed",
+					"summary": "sendGoogleAdsDataManagerConversion times out after GoogleDataManagerOptions.timeoutMs (default 30 seconds) instead of waiting forever, and throws GoogleDataManagerError with status and retryable, so a delivery queue can tell a 5xx, 429 or timeout worth retrying from a rejected request or bad credentials",
+					"symbols": [
+						"sendGoogleAdsDataManagerConversion",
+						"GoogleDataManagerError",
+						"GoogleDataManagerOptions"
+					]
+				}
+			],
+			"date": "2026-12-21",
+			"version": "0.3.4"
+		},
+		{
+			"changes": [
+				{
+					"kind": "added",
 					"summary": "Expose a contract 2 package manifest for discovery by developers, agent catalogs and Doctor."
 				}
 			],
