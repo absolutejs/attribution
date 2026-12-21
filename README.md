@@ -132,3 +132,25 @@ the script deadline expires. Consent withdrawal, explicit load failure, and
 `close()` discard the queue. Set `loadTimeoutMs` and `conversionWaitTimeoutMs`
 separately to customize these deadlines. A `false` result can mean the caller
 wait expired; a `true` result means SDK handoff, not confirmed network delivery.
+
+## Health checks
+
+`@absolutejs/attribution/health` gives checks for `@absolutejs/health` (an
+optional peer):
+
+```ts
+import { createAttributionHealthChecks } from "@absolutejs/attribution/health";
+
+createAttributionHealthChecks();
+```
+
+| Check                     | Fails when                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `attribution_conversions` | Server conversion delivery keeps failing: timeouts, network errors, 429, 5xx, rejected requests. |
+| `attribution_credentials` | The access token provider throws, or Google answers 401 or 403. OAuth refusals fail at once.     |
+
+Both are `degraded`: a missed conversion hurts campaigns, not your users.
+`sendGoogleAdsDataManagerConversion` records everything itself, times out
+after `timeoutMs` (default 30 seconds) and throws `GoogleDataManagerError`
+with `status` and `retryable`, so a queue knows whether to try again. Google
+dedupes on `transactionId`, so a retry never double counts.
