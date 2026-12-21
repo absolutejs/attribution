@@ -211,7 +211,7 @@ const kindOf = (error: unknown): AttributionFailureKind => {
     return "credentials";
   if (status === 429) return "busy";
   if (status >= 400 && status < 500) return "rejected";
-  if (/SyntaxError|invalid[^.]*response/iu.test(text)) return "invalid";
+  if (/SyntaxError|\binvalid\b[^.]*\bresponse\b/iu.test(text)) return "invalid";
   return "error";
 };
 
