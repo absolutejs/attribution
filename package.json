@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/attribution",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Privacy-aware click attribution, resilient browser measurement, and durable server conversion delivery for AbsoluteJS applications.",
   "repository": {
     "type": "git",
@@ -36,7 +36,8 @@
       "import": "./manifest.mjs",
       "default": "./manifest.mjs"
     },
-    "./manifest.json": "./manifest.json"
+    "./manifest.json": "./manifest.json",
+    "./diagnostics": "./diagnostics.mjs"
   },
   "files": [
     "CHANGELOG.md",
@@ -46,7 +47,8 @@
     "dist",
     "manifest.json",
     "manifest.mjs",
-    "manifest.d.mts"
+    "manifest.d.mts",
+    "diagnostics.mjs"
   ],
   "license": "BUSL-1.1",
   "publishConfig": {
@@ -69,7 +71,9 @@
     "typescript": "5.9.3"
   },
   "absolutejs": {
-    "manifestContract": 2
+    "manifestContract": 2,
+    "doctorContract": 1,
+    "doctorHostChecks": true
   },
   "peerDependencies": {
     "@absolutejs/health": ">=0.6.0 <0.8.0"
